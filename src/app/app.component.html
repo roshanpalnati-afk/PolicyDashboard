@@ -1,0 +1,15 @@
+<nav class="navbar" *ngIf="authService.isLoggedIn()">
+  <div class="nav-brand">Policy Dashboard</div>
+  <div class="nav-links">
+    <a routerLink="/policies" routerLinkActive="active">Policies</a>
+    <a routerLink="/policies/new" routerLinkActive="active">New Quote</a>
+  </div>
+  <div class="nav-user">
+    <span>{{ authService.currentUser?.username }}</span>
+    <button (click)="authService.logout()" class="btn-logout">Logout</button>
+  </div>
+</nav>
+
+<main class="main-content">
+  <router-outlet></router-outlet>
+</main>

@@ -1,0 +1,56 @@
+<div class="page-container">
+  <div class="page-header">
+    <h1>Policies</h1>
+    <a routerLink="/policies/new" class="btn-primary">+ New Quote</a>
+  </div>
+
+  <div class="filters">
+    <input
+      type="text"
+      placeholder="Search by policy number or email..."
+      [(ngModel)]="searchTerm"
+      (input)="applyFilter()"
+      class="search-input" />
+
+    <select [(ngModel)]="selectedStatus" (change)="applyFilter()" class="filter-select">
+      <option value="">All Statuses</option>
+      <option *ngFor="let s of statuses" [value]="s">{{ s }}</option>
+    </select>
+  </div>
+
+  <div *ngIf="isLoading" class="loading">Loading policies...</div>
+  <div *ngIf="errorMessage" class="alert alert-error">{{ errorMessage }}</div>
+
+  <div *ngIf="!isLoading && filteredPolicies.length === 0" class="empty-state">
+    No policies found.
+  </div>
+
+  <table *ngIf="!isLoading && filteredPolicies.length > 0" class="data-table">
+    <thead>
+      <tr>
+        <th>Policy Number</th>
+        <th>Type</th>
+        <th>Customer</th>
+        <th>Premium</th>
+        <th>Inception</th>
+        <th>Expiry</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let policy of filteredPolicies">
+        <td>{{ policy.policyNumber }}</td>
+        <td>{{ policy.type }}</td>
+        <td>{{ policy.customer.firstName }} {{ policy.customer.lastName }}</td>
+        <td>£{{ policy.premiumAmount | number:'1.2-2' }}</td>
+        <td>{{ policy.inceptionDate | date:'dd/MM/yyyy' }}</td>
+        <td>{{ policy.expiryDate | date:'dd/MM/yyyy' }}</td>
+        <td><span [class]="'badge ' + getStatusClass(policy.status)">{{ policy.status }}</span></td>
+        <td>
+          <a [routerLink]="['/policies', policy.id]" class="link-action">View</a>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>

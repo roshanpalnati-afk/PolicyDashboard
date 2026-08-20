@@ -1,0 +1,115 @@
+<div class="page-container">
+  <div class="page-header">
+    <h1>Generate Quote</h1>
+    <a routerLink="/policies" class="btn-secondary">Back to Policies</a>
+  </div>
+
+  <div *ngIf="errorMessage" class="alert alert-error">{{ errorMessage }}</div>
+  <div *ngIf="successMessage" class="alert alert-success">{{ successMessage }}</div>
+
+  <form [formGroup]="quoteForm" (ngSubmit)="onGenerateQuote()" class="form-card" *ngIf="!quoteResult">
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Policy Type <span class="required">*</span></label>
+        <select formControlName="policyType" [class.is-invalid]="policyType?.invalid && policyType?.touched">
+          <option *ngFor="let type of policyTypes" [value]="type">{{ type }}</option>
+        </select>
+        <div class="error-text" *ngIf="policyType?.errors?.['required'] && policyType?.touched">
+          Policy type is required
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Customer ID <span class="required">*</span></label>
+        <input
+          type="number"
+          formControlName="customerId"
+          [class.is-invalid]="customerId?.invalid && customerId?.touched"
+          placeholder="Enter customer ID" />
+        <div class="error-text" *ngIf="customerId?.errors?.['required'] && customerId?.touched">
+          Customer ID is required
+        </div>
+        <div class="error-text" *ngIf="customerId?.errors?.['min'] && customerId?.touched">
+          Customer ID must be greater than 0
+        </div>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Inception Date <span class="required">*</span></label>
+        <input
+          type="date"
+          formControlName="inceptionDate"
+          [min]="today"
+          [class.is-invalid]="inceptionDate?.invalid && inceptionDate?.touched" />
+        <div class="error-text" *ngIf="inceptionDate?.errors?.['required'] && inceptionDate?.touched">
+          Inception date is required
+        </div>
+        <div class="error-text" *ngIf="inceptionDate?.errors?.['pastDate'] && inceptionDate?.touched">
+          Inception date cannot be in the past
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Expiry Date <span class="required">*</span></label>
+        <input
+          type="date"
+          formControlName="expiryDate"
+          [class.is-invalid]="expiryDate?.invalid && expiryDate?.touched || quoteForm.errors?.['invalidRange']" />
+        <div class="error-text" *ngIf="expiryDate?.errors?.['required'] && expiryDate?.touched">
+          Expiry date is required
+        </div>
+        <div class="error-text" *ngIf="quoteForm.errors?.['invalidRange'] && expiryDate?.touched">
+          Expiry date must be after inception date
+        </div>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn-primary" [disabled]="isSubmitting">
+        {{ isSubmitting ? 'Generating...' : 'Generate Quote' }}
+      </button>
+    </div>
+
+  </form>
+
+  <!-- Quote Results -->
+  <div class="quote-results" *ngIf="quoteResult">
+    <div class="quote-header">
+      <h2>Quote Generated</h2>
+      <p>Policy Number: <strong>{{ quoteResult.policyNumber }}</strong></p>
+    </div>
+
+    <div class="options-grid">
+      <div
+        *ngFor="let option of quoteResult.options"
+        class="option-card"
+        [class.option-standard]="option.coverLevel === 'Standard'">
+
+        <div class="option-header">
+          <h3>{{ option.coverLevel }}</h3>
+          <span *ngIf="option.coverLevel === 'Standard'" class="recommended-badge">Recommended</span>
+        </div>
+
+        <div class="option-pricing">
+          <div class="option-total">£{{ option.totalPremium | number:'1.2-2' }}</div>
+          <div class="option-breakdown">
+            Base: £{{ option.basePremium | number:'1.2-2' }} + Tax: £{{ option.taxAmount | number:'1.2-2' }}
+          </div>
+        </div>
+
+        <button
+          class="btn-select"
+          [class.btn-primary]="option.coverLevel === 'Standard'"
+          [class.btn-secondary]="option.coverLevel !== 'Standard'"
+          (click)="onSelectCover(option.coverLevel)"
+          [disabled]="isSelectingCover">
+          Select {{ option.coverLevel }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+</div>
